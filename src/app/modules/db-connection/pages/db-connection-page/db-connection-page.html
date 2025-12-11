@@ -1,0 +1,104 @@
+<div class="connection-container">
+  <div class="page-header">
+    <h2 class="page-title">
+      <i class="bi bi-plug-fill me-2"></i>Database Connection
+    </h2>
+    <p class="page-subtitle">Configure and test your database connection</p>
+  </div>
+
+  <mat-card class="connection-card">
+    <mat-card-header class="card-header-custom">
+      <mat-card-title>
+        <i class="bi bi-gear-fill me-2"></i>Connection Settings
+      </mat-card-title>
+      <mat-card-subtitle>Fill in the details to connect to your database</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" class="db-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Connection Name</mat-label>
+            <input matInput formControlName="connectionName" placeholder="My Production DB" />
+            <mat-icon matPrefix>label</mat-icon>
+            <mat-hint>A friendly name for this connection</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Database Type</mat-label>
+            <mat-select formControlName="dbType">
+              <mat-option *ngFor="let t of dbTypes" [value]="t">
+                <i class="bi bi-database me-2"></i>{{ t }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>storage</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row two-cols">
+          <mat-form-field appearance="outline" class="col">
+            <mat-label>Host</mat-label>
+            <input matInput formControlName="host" placeholder="localhost" />
+            <mat-icon matPrefix>dns</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="col">
+            <mat-label>Port</mat-label>
+            <input matInput type="number" formControlName="port" placeholder="5432" />
+            <mat-icon matPrefix>settings_ethernet</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Database Name</mat-label>
+            <input matInput formControlName="databaseName" placeholder="mydb" />
+            <mat-icon matPrefix>folder</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row two-cols">
+          <mat-form-field appearance="outline" class="col">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" placeholder="admin" />
+            <mat-icon matPrefix>person</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="col">
+            <mat-label>Password</mat-label>
+            <input matInput type="password" formControlName="password" />
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" type="button" (click)="testConnection()" class="action-btn test-btn">
+            <mat-icon>wifi_tethering</mat-icon>
+            Test Connection
+          </button>
+          <button mat-raised-button color="accent" type="button" (click)="saveAndSetActive()" class="action-btn save-btn">
+            <mat-icon>save</mat-icon>
+            Save & Set Active
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="info-cards">
+    <mat-card class="info-card">
+      <mat-icon class="info-icon">info</mat-icon>
+      <h4>Connection Tips</h4>
+      <ul>
+        <li>Ensure database server is running</li>
+        <li>Check firewall settings</li>
+        <li>Verify credentials are correct</li>
+      </ul>
+    </mat-card>
+  </div>
+</div>

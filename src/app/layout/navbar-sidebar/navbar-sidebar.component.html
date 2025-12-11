@@ -1,0 +1,89 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary shadow-sm">
+  <div class="container-fluid">
+    <button class="btn btn-outline-light me-2 d-lg-none sidebar-toggle" (click)="toggle()">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <a class="navbar-brand fw-bold" routerLink="/">
+      <i class="bi bi-database-gear me-2"></i>DB Editor
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topbarNav" aria-controls="topbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="topbarNav">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link nav-link-hover" routerLink="/db-connection">
+            <i class="bi bi-plug me-1"></i>Connections
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-link-hover" routerLink="/databases">
+            <i class="bi bi-stack me-1"></i>Databases
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-link-hover" routerLink="/db-users">
+            <i class="bi bi-people me-1"></i>DB Users
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="d-flex layout-root">
+  <aside class="sidebar bg-white border-end shadow-sm" [class.collapsed]="collapsed">
+    <div class="sidebar-header p-3 border-bottom">
+      <h6 class="mb-0 text-muted" *ngIf="!collapsed">Navigation</h6>
+    </div>
+    <ul class="nav flex-column p-2">
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/db-connection" routerLinkActive="active">
+          <i class="bi bi-plug-fill"></i>
+          <span class="link-text">Database Connection</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/databases" routerLinkActive="active">
+          <i class="bi bi-stack"></i>
+          <span class="link-text">Databases</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/db-users" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i>
+          <span class="link-text">Users</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/roles" routerLinkActive="active">
+          <i class="bi bi-shield-check"></i>
+          <span class="link-text">Roles</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/permissions" routerLinkActive="active">
+          <i class="bi bi-key-fill"></i>
+          <span class="link-text">Permissions</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/query-builder" routerLinkActive="active">
+          <i class="bi bi-code-square"></i>
+          <span class="link-text">Query Builder</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link sidebar-link" routerLink="/query-executor" routerLinkActive="active">
+          <i class="bi bi-play-circle-fill"></i>
+          <span class="link-text">Query Executor</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="flex-fill p-4 main-content">
+    <ng-content></ng-content>
+  </main>
+</div>

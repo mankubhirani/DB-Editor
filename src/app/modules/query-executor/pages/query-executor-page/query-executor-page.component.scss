@@ -1,0 +1,222 @@
+.card {
+  border-radius: 12px;
+  border: none;
+
+  .card-header {
+    border-radius: 12px 12px 0 0;
+    padding: 1.25rem 1.5rem;
+    border: none;
+  }
+
+  .card-body {
+    padding: 2rem;
+  }
+}
+
+.results-section {
+  margin-top: 2rem;
+  
+  .table-container {
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+  }
+  
+  .table-wrapper {
+    overflow-x: auto;
+    max-height: 600px;
+    overflow-y: auto;
+    
+    &::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+      
+      &:hover {
+        background: #555;
+      }
+    }
+  }
+}
+
+table {
+  background: white;
+  table-layout: auto;
+  width: 100%;
+  min-width: 100%;
+
+  th.mat-header-cell {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    padding: 0.75rem;
+    border-bottom: 2px solid #dee2e6;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  td.mat-cell {
+    padding: 1rem 0.75rem;
+    color: #212529;
+    border-bottom: 1px solid #e9ecef;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px;
+  }
+
+  .table-row {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #f8f9fa;
+    }
+  }
+}
+
+.header-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 180px;
+  max-width: 250px;
+
+  strong {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .filter-input {
+    width: 100%;
+    margin-top: 0.5rem;
+
+    ::ng-deep {
+      .mat-form-field-wrapper {
+        padding-bottom: 0;
+        margin-bottom: 0;
+      }
+
+      .mat-form-field-infix {
+        padding: 0.5rem 0;
+        border-top: none;
+        width: 100%;
+      }
+
+      .mat-form-field-underline {
+        display: none;
+      }
+
+      .mat-form-field-outline {
+        color: #dee2e6;
+      }
+
+      input {
+        font-size: 0.875rem;
+        color: #495057;
+        width: 100%;
+        
+        &::placeholder {
+          color: #adb5bd;
+        }
+      }
+
+      .mat-icon {
+        font-size: 18px;
+        height: 18px;
+        width: 18px;
+        color: #6c757d;
+      }
+    }
+  }
+}
+
+// Material form field customization
+::ng-deep {
+  .mat-form-field-appearance-outline {
+    .mat-form-field-outline {
+      color: #ced4da;
+    }
+
+    .mat-form-field-outline-thick {
+      color: #0d6efd;
+    }
+
+    &.mat-focused {
+      .mat-form-field-label {
+        color: #0d6efd;
+      }
+    }
+  }
+
+  .mat-select-panel {
+    border-radius: 8px;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  }
+
+  .mat-option {
+    &:hover {
+      background-color: #f8f9fa;
+    }
+
+    &.mat-selected {
+      background-color: #e7f1ff;
+      color: #0d6efd;
+    }
+  }
+}
+
+// Button customization
+button {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 6px;
+  
+  mat-icon {
+    margin-right: 0.5rem;
+  }
+}
+
+// Badge styling
+.badge {
+  padding: 0.35rem 0.75rem;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+// Spinner alignment
+mat-spinner {
+  vertical-align: middle;
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .card-body {
+    padding: 1rem;
+  }
+
+  .header-cell {
+    min-width: 120px;
+  }
+
+  table {
+    font-size: 0.875rem;
+
+    td.mat-cell,
+    th.mat-header-cell {
+      padding: 0.5rem;
+    }
+  }
+}

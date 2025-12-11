@@ -1,0 +1,156 @@
+<div class="databases-container">
+  <div class="page-header">
+    <h2 class="page-title">
+      <i class="bi bi-stack me-2"></i>Databases
+    </h2>
+    <p class="page-subtitle">Select and manage your databases</p>
+  </div>
+
+  <div class="content-grid">
+    <!-- Left Side: Databases List -->
+    <div class="databases-section">
+      <mat-card class="databases-card">
+        <mat-card-header class="card-header-custom">
+          <mat-card-title>
+            <i class="bi bi-list-ul me-2"></i>Available Databases
+          </mat-card-title>
+          <mat-card-subtitle>Click on a database to view details</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="Search databases..." class="search-input">
+          </div>
+
+          <mat-list class="database-list">
+            <mat-list-item 
+              *ngFor="let db of databases; let i = index" 
+              (click)="select(db)" 
+              class="db-list-item"
+              [class.active]="selected === db"
+              [style.animation-delay]="(i * 0.05) + 's'">
+              
+              <div class="db-item-content">
+                <mat-icon class="db-icon">storage</mat-icon>
+                <div class="db-info">
+                  <span class="db-text">{{ db }}</span>
+                  <span class="db-tables-count" *ngIf="selected === db && tables">
+                    {{ tables.length || 0 }} tables
+                  </span>
+                </div>
+                <mat-icon class="check-icon" *ngIf="selected === db">check_circle</mat-icon>
+                <mat-icon class="arrow-icon" *ngIf="selected !== db">arrow_forward_ios</mat-icon>
+              </div>
+              
+              <mat-divider></mat-divider>
+            </mat-list-item>
+          </mat-list>
+
+          <div *ngIf="!databases || databases.length === 0" class="empty-state">
+            <mat-icon class="empty-icon">folder_open</mat-icon>
+            <h4>No Databases Found</h4>
+            <p>Connect to a database server to see available databases</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Right Side: Database Details -->
+    <div class="details-section" *ngIf="selected">
+      <!-- Selected Database Summary -->
+      <mat-card class="summary-card">
+        <mat-card-header class="summary-header">
+          <mat-icon class="summary-icon">database</mat-icon>
+          <div>
+            <mat-card-title>{{ selected }}</mat-card-title>
+            <mat-card-subtitle>Active Database</mat-card-subtitle>
+          </div>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <mat-icon>table_chart</mat-icon>
+              <div class="stat-info">
+                <span class="stat-value">{{ tables?.length || 0 }}</span>
+                <span class="stat-label">Tables</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <mat-icon>storage</mat-icon>
+              <div class="stat-info">
+                <span class="stat-value">Active</span>
+                <span class="stat-label">Status</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Tables List -->
+      <mat-card class="tables-card">
+        <mat-card-header class="tables-header">
+          <mat-card-title>
+            <i class="bi bi-table me-2"></i>Tables
+          </mat-card-title>
+          <mat-card-subtitle>All tables in {{ selected }}</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="tables-search-box">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="Search tables..." class="search-input">
+          </div>
+
+          <div class="tables-list" *ngIf="tables && tables.length > 0">
+            <div 
+              *ngFor="let table of tables; let i = index" 
+              class="table-item"
+              [style.animation-delay]="(i * 0.03) + 's'">
+              <div class="table-item-header" (click)="toggleTableDetails(table)">
+                <div class="table-main-info">
+                  <mat-icon class="table-icon">table_view</mat-icon>
+                  <span class="table-name">{{ table }}</span>
+                </div>
+                <mat-icon class="expand-icon">expand_more</mat-icon>
+              </div>
+              
+              <!-- Table Details (collapsible) -->
+              <div class="table-details" *ngIf="expandedTable === table">
+                <div class="detail-row">
+                  <mat-icon>info</mat-icon>
+                  <span>Click to view table structure</span>
+                </div>
+                <div class="table-actions">
+                  <button mat-button color="primary">
+                    <mat-icon>visibility</mat-icon>
+                    View Data
+                  </button>
+                  <button mat-button color="accent">
+                    <mat-icon>edit</mat-icon>
+                    Edit Structure
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="!tables || tables.length === 0" class="empty-tables">
+            <mat-icon class="empty-icon">table_chart</mat-icon>
+            <h4>No Tables Found</h4>
+            <p>This database doesn't have any tables yet</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Placeholder when nothing selected -->
+    <div class="placeholder-section" *ngIf="!selected">
+      <mat-card class="placeholder-card">
+        <mat-icon class="placeholder-icon">touch_app</mat-icon>
+        <h3>Select a Database</h3>
+        <p>Choose a database from the list to view its tables and details</p>
+      </mat-card>
+    </div>
+  </div>
+</div>

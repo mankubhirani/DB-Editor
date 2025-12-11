@@ -1,0 +1,309 @@
+<div class="permissions-container">
+  <div class="page-header">
+    <h2 class="page-title">
+      <i class="bi bi-shield-lock-fill me-2"></i>User Permissions
+    </h2>
+    <p class="page-subtitle">Manage database access permissions for users</p>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <div class="filters">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search Users</mat-label>
+        <input matInput [(ngModel)]="searchTerm" (ngModelChange)="filterUsers()" placeholder="Search by username...">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="database-select">
+        <mat-label>Select Database</mat-label>
+        <mat-select [(value)]="selectedDatabase">
+          <mat-option *ngFor="let db of databases" [value]="db">
+            {{ db }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>storage</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="table-select">
+        <mat-label>Select Table</mat-label>
+        <mat-select [(value)]="selectedTable">
+          <mat-option value="all">All Tables</mat-option>
+          <mat-option *ngFor="let table of tables" [value]="table">
+            {{ table }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>table_chart</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="bulk-actions">
+      <button mat-raised-button color="accent" (click)="selectAllPermissions()" class="bulk-btn">
+        <mat-icon>done_all</mat-icon>
+        Grant All
+      </button>
+      <button mat-raised-button color="warn" (click)="clearAllPermissions()" class="bulk-btn">
+        <mat-icon>clear_all</mat-icon>
+        Revoke All
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Section -->
+  <div class="stats-section">
+    <div class="stat-card">
+      <mat-icon class="stat-icon users-icon">groups</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ filteredUsers.length }}</span>
+        <span class="stat-label">Total Users</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <mat-icon class="stat-icon active-icon">check_circle</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ getActivePermissionsCount() }}</span>
+        <span class="stat-label">Active Permissions</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <mat-icon class="stat-icon modified-icon">edit</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ modifiedCount }}</span>
+        <span class="stat-label">Modified</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Permissions Table -->
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="filteredUsers" class="permissions-table">
+      
+      <!-- User Column -->
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">person</mat-icon>
+            User
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="user-cell">
+            <mat-icon class="user-avatar">account_circle</mat-icon>
+            <div class="user-details">
+              <span class="username">{{ user.username }}</span>
+              <span class="user-id">ID: {{ user.id }}</span>
+            </div>
+            <span class="modified-badge" *ngIf="user.modified">
+              <mat-icon>edit</mat-icon>
+              Modified
+            </span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- CRUD Permissions Column -->
+      <ng-container matColumnDef="crud">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">edit_note</mat-icon>
+            CRUD Operations
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="permissions-group">
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.SELECT" 
+              (change)="onPermissionChange(user)"
+              color="primary"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon select">visibility</mat-icon>
+              <span>SELECT</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.INSERT"
+              (change)="onPermissionChange(user)"
+              color="primary"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon insert">add_circle</mat-icon>
+              <span>INSERT</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.UPDATE"
+              (change)="onPermissionChange(user)"
+              color="primary"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon update">edit</mat-icon>
+              <span>UPDATE</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.DELETE"
+              (change)="onPermissionChange(user)"
+              color="warn"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon delete">delete</mat-icon>
+              <span>DELETE</span>
+            </mat-checkbox>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Advanced Permissions Column -->
+      <ng-container matColumnDef="advanced">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">admin_panel_settings</mat-icon>
+            Advanced
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="permissions-group">
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.CREATE"
+              (change)="onPermissionChange(user)"
+              color="accent"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon create">add_box</mat-icon>
+              <span>CREATE</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.DROP"
+              (change)="onPermissionChange(user)"
+              color="warn"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon drop">delete_forever</mat-icon>
+              <span>DROP</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.ALTER"
+              (change)="onPermissionChange(user)"
+              color="accent"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon alter">build</mat-icon>
+              <span>ALTER</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.GRANT"
+              (change)="onPermissionChange(user)"
+              color="primary"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon grant">vpn_key</mat-icon>
+              <span>GRANT</span>
+            </mat-checkbox>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Special Permissions Column -->
+      <ng-container matColumnDef="special">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">security</mat-icon>
+            Special
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="permissions-group">
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.EXECUTE"
+              (change)="onPermissionChange(user)"
+              color="accent"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon execute">play_arrow</mat-icon>
+              <span>EXECUTE</span>
+            </mat-checkbox>
+
+            <mat-checkbox 
+              [(ngModel)]="user.permissions.INDEX"
+              (change)="onPermissionChange(user)"
+              color="primary"
+              class="perm-checkbox">
+              <mat-icon class="perm-icon index">list</mat-icon>
+              <span>INDEX</span>
+            </mat-checkbox>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Count Column -->
+      <ng-container matColumnDef="count">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">summarize</mat-icon>
+            Count
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="count-badge">
+            {{ getPermissionCount(user) }}/{{ totalPermissionTypes }}
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon class="header-icon">settings</mat-icon>
+            Actions
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="action-buttons">
+            <button mat-icon-button color="primary" (click)="toggleAllCRUD(user)" matTooltip="Toggle CRUD">
+              <mat-icon>swap_horiz</mat-icon>
+            </button>
+            <button mat-icon-button color="accent" (click)="viewHistory(user)" matTooltip="View History">
+              <mat-icon>history</mat-icon>
+            </button>
+            <button mat-icon-button (click)="resetUser(user)" matTooltip="Reset">
+              <mat-icon>refresh</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+    </table>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredUsers.length === 0" class="empty-state">
+      <mat-icon class="empty-icon">search_off</mat-icon>
+      <h3>No Users Found</h3>
+      <p>Try adjusting your search criteria</p>
+    </div>
+  </div>
+
+  <!-- Save Button -->
+  <div class="save-section" *ngIf="modifiedCount > 0">
+    <div class="save-card">
+      <div class="save-content">
+        <div class="save-info">
+          <mat-icon class="warning-icon">warning</mat-icon>
+          <div>
+            <strong>{{ modifiedCount }} users have unsaved changes</strong>
+            <p>Click save to apply permission changes</p>
+          </div>
+        </div>
+        <div class="save-actions">
+          <button mat-raised-button (click)="discardChanges()">
+            <mat-icon>close</mat-icon>
+            Discard
+          </button>
+          <button mat-raised-button color="primary" (click)="save()" class="save-btn">
+            <mat-icon>save</mat-icon>
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
