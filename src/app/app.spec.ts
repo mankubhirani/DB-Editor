@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { App } from './app';
+import { App } from './aap.component';
 
 describe('App', () => {
   beforeEach(async () => {

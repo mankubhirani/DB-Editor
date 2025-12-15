@@ -1,223 +1,232 @@
-<div class="container-fluid py-4">
-  <div class="card shadow-sm">
-    <div class="card-header bg-primary text-white">
-      <h4 class="mb-0">
-        <i class="bi bi-code-square me-2"></i>Query Executor
-      </h4>
+<div class="query-executor-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h2 class="page-title">
+      <i class="bi bi-play-circle-fill me-2"></i>Query Executor
+    </h2>
+    <p class="page-subtitle">Execute SQL queries and view results in real-time</p>
+  </div>
+
+  <div class="content-grid">
+    <!-- Left Sidebar: Database & Tables -->
+    <div class="sidebar-section">
+      <!-- Active Database Card -->
+      <mat-card class="database-card">
+        <mat-card-header class="db-header">
+          <mat-icon class="db-icon">storage</mat-icon>
+          <div class="db-info">
+            <span class="db-label">Active Database</span>
+            <span class="db-name">{{ activeDatabase }}</span>
+          </div>
+        </mat-card-header>
+      </mat-card>
+
+      <!-- Tables List -->
+      <mat-card class="tables-card">
+        <mat-card-header class="card-header-custom">
+          <mat-card-title>
+            <mat-icon class="title-icon">table_chart</mat-icon>
+            Tables
+          </mat-card-title>
+          <mat-card-subtitle>{{ tables.length }} tables available</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="search-box">
+            <mat-label>Search Tables</mat-label>
+            <input matInput [(ngModel)]="tableSearch" placeholder="Filter tables...">
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+
+          <div class="tables-list">
+            <div 
+              *ngFor="let table of getFilteredTables()" 
+              class="table-item"
+              [class.active]="selectedTable === table"
+              (click)="selectTable(table)">
+              <mat-icon class="table-icon">table_view</mat-icon>
+              <span class="table-name">{{ table }}</span>
+              <mat-icon class="arrow-icon">chevron_right</mat-icon>
+            </div>
+          </div>
+
+          <div *ngIf="getFilteredTables().length === 0" class="empty-state">
+            <mat-icon class="empty-icon">search_off</mat-icon>
+            <p>No tables found</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
     </div>
-    
-    <div class="card-body">
-      <!-- Query Input Section -->
-      <div class="row mb-4">
-        <div class="col-12">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>SQL Query</mat-label>
+
+    <!-- Right Section: Query & Results -->
+    <div class="main-section">
+      <!-- Query Input Card -->
+      <mat-card class="query-card">
+        <mat-card-header class="card-header-custom">
+          <mat-card-title>
+            <mat-icon class="title-icon">code</mat-icon>
+            SQL Query
+          </mat-card-title>
+          <button mat-icon-button (click)="clearQuery()" matTooltip="Clear Query">
+            <mat-icon>clear</mat-icon>
+          </button>
+        </mat-card-header>
+
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="query-field">
+            <mat-label>Enter SQL Query</mat-label>
             <textarea 
               matInput 
-              rows="5" 
+              rows="4" 
               [(ngModel)]="query"
-              placeholder="Enter your SQL query here..."
+              placeholder="SELECT * FROM {{ selectedTable || 'table_name' }} WHERE ..."
             ></textarea>
-            <mat-hint>Write your SQL query and click Execute</mat-hint>
+            <mat-hint>Write your SQL query or select a table to auto-generate</mat-hint>
           </mat-form-field>
-        </div>
-      </div>
 
-      <!-- Column Selection and Execute Button -->
-      <div class="row mb-3 align-items-end">
-        <div class="col-md-8">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>Select Columns to Display</mat-label>
-            <mat-select 
-              [formControl]="selectedColumns" 
-              multiple
-              (selectionChange)="onColumnSelectionChange()"
+          <div class="query-actions">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              class="execute-btn"
+              (click)="executeQuery()"
+              [disabled]="isExecuting || !query.trim()"
             >
-              <mat-option *ngFor="let col of allColumns" [value]="col">
-                {{ getColumnLabel(col) }}
-              </mat-option>
-            </mat-select>
-            <mat-hint>Choose which columns to show in results</mat-hint>
-          </mat-form-field>
-        </div>
-        
-        <div class="col-md-4">
-          <button 
-            mat-raised-button 
-            color="primary" 
-            class="w-100 py-2"
-            (click)="execute()"
-            [disabled]="isExecuting"
-          >
-            <mat-icon *ngIf="!isExecuting">play_arrow</mat-icon>
-            <mat-spinner 
-              *ngIf="isExecuting" 
-              diameter="20" 
-              class="d-inline-block me-2"
-            ></mat-spinner>
-            {{ isExecuting ? 'Executing...' : 'Execute Query' }}
-          </button>
-        </div>
-      </div>
+              <mat-spinner 
+                *ngIf="isExecuting" 
+                diameter="20" 
+                class="spinner"
+              ></mat-spinner>
+              <mat-icon *ngIf="!isExecuting">play_arrow</mat-icon>
+              {{ isExecuting ? 'Executing...' : 'Execute Query' }}
+            </button>
 
-      <!-- Results Section -->
-      <div class="results-section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">
-            <i class="bi bi-table me-2"></i>
-            Query Results
-            <span class="badge bg-secondary ms-2">{{ filteredResults.length }} rows</span>
-          </h5>
-          <button 
-            mat-stroked-button 
-            color="warn" 
-            (click)="clearFilters()"
-            *ngIf="filteredResults.length < results.length"
-          >
-            <mat-icon>clear</mat-icon>
-            Clear Filters
-          </button>
-        </div>
+            <button 
+              mat-stroked-button 
+              color="accent"
+              (click)="formatQuery()"
+              [disabled]="!query.trim()"
+            >
+              <mat-icon>auto_fix_high</mat-icon>
+              Format
+            </button>
 
-        <!-- Table with filters -->
-        <div class="table-container mat-elevation-z2">
-          <div class="table-wrapper">
-            <table mat-table [dataSource]="filteredResults" class="w-100">
-            
-            <!-- ID Column -->
-            <ng-container matColumnDef="id">
-              <th mat-header-cell *matHeaderCellDef>
-                <div class="header-cell">
-                  <strong>ID</strong>
-                  <mat-form-field appearance="outline" class="filter-input">
-                    <input 
-                      matInput 
-                      [(ngModel)]="searchFilters['id']"
-                      (ngModelChange)="onFilterChange()"
-                      placeholder="Search ID..."
-                    />
-                    <mat-icon matPrefix>search</mat-icon>
-                  </mat-form-field>
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let row">{{ row.id }}</td>
-            </ng-container>
-
-            <!-- Name Column -->
-            <ng-container matColumnDef="name">
-              <th mat-header-cell *matHeaderCellDef>
-                <div class="header-cell">
-                  <strong>Name</strong>
-                  <mat-form-field appearance="outline" class="filter-input">
-                    <input 
-                      matInput 
-                      [(ngModel)]="searchFilters['name']"
-                      (ngModelChange)="onFilterChange()"
-                      placeholder="Search Name..."
-                    />
-                    <mat-icon matPrefix>search</mat-icon>
-                  </mat-form-field>
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let row">{{ row.name }}</td>
-            </ng-container>
-
-            <!-- Email Column -->
-            <ng-container matColumnDef="email">
-              <th mat-header-cell *matHeaderCellDef>
-                <div class="header-cell">
-                  <strong>Email</strong>
-                  <mat-form-field appearance="outline" class="filter-input">
-                    <input 
-                      matInput 
-                      [(ngModel)]="searchFilters['email']"
-                      (ngModelChange)="onFilterChange()"
-                      placeholder="Search Email..."
-                    />
-                    <mat-icon matPrefix>search</mat-icon>
-                  </mat-form-field>
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let row">{{ row.email }}</td>
-            </ng-container>
-
-            <!-- Status Column -->
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>
-                <div class="header-cell">
-                  <strong>Status</strong>
-                  <mat-form-field appearance="outline" class="filter-input">
-                    <input 
-                      matInput 
-                      [(ngModel)]="searchFilters['status']"
-                      (ngModelChange)="onFilterChange()"
-                      placeholder="Search Status..."
-                    />
-                    <mat-icon matPrefix>search</mat-icon>
-                  </mat-form-field>
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let row">
-                <span class="badge" [ngClass]="row.status === 'Active' ? 'bg-success' : 'bg-secondary'">
-                  {{ row.status }}
-                </span>
-              </td>
-            </ng-container>
-
-            <!-- Department Column -->
-            <ng-container matColumnDef="department">
-              <th mat-header-cell *matHeaderCellDef>
-                <div class="header-cell">
-                  <strong>Department</strong>
-                  <mat-form-field appearance="outline" class="filter-input">
-                    <input 
-                      matInput 
-                      [(ngModel)]="searchFilters['department']"
-                      (ngModelChange)="onFilterChange()"
-                      placeholder="Search Dept..."
-                    />
-                    <mat-icon matPrefix>search</mat-icon>
-                  </mat-form-field>
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let row">{{ row.department }}</td>
-            </ng-container>
-
-            <!-- Salary Column -->
-            <ng-container matColumnDef="salary">
-              <th mat-header-cell *matHeaderCellDef>
-                <div class="header-cell">
-                  <strong>Salary</strong>
-                  <mat-form-field appearance="outline" class="filter-input">
-                    <input 
-                      matInput 
-                      [(ngModel)]="searchFilters['salary']"
-                      (ngModelChange)="onFilterChange()"
-                      placeholder="Search Salary..."
-                    />
-                    <mat-icon matPrefix>search</mat-icon>
-                  </mat-form-field>
-                </div>
-              </th>
-              <td mat-cell *matCellDef="let row">
-                <strong>{{ row.salary | currency }}</strong>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
-            
-            <!-- No Data Row -->
-            <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell text-center py-4" [attr.colspan]="displayedColumns.length">
-                <mat-icon class="text-muted" style="font-size: 48px; height: 48px; width: 48px;">
-                  search_off
-                </mat-icon>
-                <p class="text-muted mb-0 mt-2">No results found matching your filters</p>
-              </td>
-            </tr>
-          </table>
+            <button 
+              mat-stroked-button
+              (click)="copySql()"
+              [disabled]="!query.trim()"
+            >
+              <mat-icon>content_copy</mat-icon>
+              Copy
+            </button>
           </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Results Card -->
+      <mat-card class="results-card" *ngIf="queryResults.length > 0">
+        <mat-card-header class="card-header-custom">
+          <div class="header-content">
+            <div>
+              <mat-card-title>
+                <mat-icon class="title-icon">table_rows</mat-icon>
+                Query Results
+              </mat-card-title>
+              <mat-card-subtitle>
+                {{ filteredResults.length }} of {{ queryResults.length }} rows
+                <span *ngIf="executionTime" class="execution-time">
+                  • Executed in {{ executionTime }}ms
+                </span>
+              </mat-card-subtitle>
+            </div>
+            <div class="result-actions">
+              <button 
+                mat-stroked-button 
+                color="warn" 
+                (click)="clearFilters()"
+                *ngIf="hasActiveFilters()"
+                class="clear-btn"
+              >
+                <mat-icon>clear</mat-icon>
+                Clear Filters
+              </button>
+              <button 
+                mat-stroked-button 
+                color="primary"
+                (click)="exportResults()"
+              >
+                <mat-icon>download</mat-icon>
+                Export
+              </button>
+            </div>
+          </div>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="table-container">
+            <table mat-table [dataSource]="filteredResults" class="results-table">
+            
+              <!-- Dynamic Columns -->
+              <ng-container *ngFor="let col of displayedColumns" [matColumnDef]="col">
+                <th mat-header-cell *matHeaderCellDef>
+                  <div class="header-cell">
+                    <div class="col-header">
+                      <mat-icon class="col-icon">{{ getColumnIcon(col) }}</mat-icon>
+                      <strong>{{ col }}</strong>
+                      <span class="col-type">{{ getColumnType(col) }}</span>
+                    </div>
+                    <mat-form-field appearance="outline" class="filter-input">
+                      <input 
+                        matInput 
+                        [(ngModel)]="columnFilters[col]"
+                        (ngModelChange)="applyFilters()"
+                        [placeholder]="'Filter ' + col + '...'"
+                      />
+                      <mat-icon matPrefix class="search-icon">search</mat-icon>
+                    </mat-form-field>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  <span [ngClass]="getCellClass(col, row[col])">
+                    {{ formatCellValue(col, row[col]) }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+              
+              <!-- No Data Row -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell empty-state" [attr.colspan]="displayedColumns.length">
+                  <mat-icon class="empty-icon">search_off</mat-icon>
+                  <p>No results found matching your filters</p>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <mat-paginator 
+            [length]="filteredResults.length"
+            [pageSizeOptions]="[10, 25, 50, 100]"
+            [pageSize]="25"
+            showFirstLastButtons
+            class="custom-paginator">
+          </mat-paginator>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Empty State -->
+      <div *ngIf="queryResults.length === 0 && !isExecuting" class="empty-state-card">
+        <mat-icon class="empty-icon">playlist_play</mat-icon>
+        <h3>Ready to Execute</h3>
+        <p>Write a SQL query or select a table from the sidebar to get started</p>
+        <div class="quick-actions" *ngIf="selectedTable">
+          <button mat-raised-button color="primary" (click)="generateSelectAll()">
+            <mat-icon>auto_awesome</mat-icon>
+            Generate SELECT * FROM {{ selectedTable }}
+          </button>
         </div>
       </div>
     </div>

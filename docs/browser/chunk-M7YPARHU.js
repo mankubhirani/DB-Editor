@@ -1,0 +1,1 @@
+import{V as e,Wa as m,aa as i,e as r,q as t}from"./chunk-ZAYQVRH2.js";var f=class o{static \u0275fac=function(a){return new(a||o)};static \u0275mod=t({type:o});static \u0275inj=r({imports:[e,m,i]})};export{f as UsersModule};
