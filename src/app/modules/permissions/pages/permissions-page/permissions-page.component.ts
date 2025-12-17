@@ -1,3 +1,4 @@
+// permissions-page.component.ts
 import { Component, OnInit } from '@angular/core';
 
 interface UserPermissions {
@@ -17,7 +18,7 @@ interface UserPerm {
   id: number;
   username: string;
   permissions: UserPermissions;
-  originalPermissions?: UserPermissions; // For tracking changes
+  originalPermissions?: UserPermissions;
   modified?: boolean;
 }
 
@@ -28,7 +29,11 @@ interface UserPerm {
   styleUrls: ['./permissions-page.component.scss']
 })
 export class PermissionsPageComponent implements OnInit {
+  // Dynamic columns based on screen size
   displayedColumns: string[] = ['user', 'crud', 'advanced', 'special', 'count', 'actions'];
+  isMobile: boolean = false;
+  isTablet: boolean = false;
+  
   users: UserPerm[] = [
     {
       id: 1,
@@ -119,22 +124,37 @@ export class PermissionsPageComponent implements OnInit {
   modifiedCount: number = 0;
   totalPermissionTypes: number = 10;
 
-  // Sample data for dropdowns
   databases: string[] = ['postgres', 'mysql', 'employees', 'sales'];
   tables: string[] = ['users', 'orders', 'products', 'customers', 'invoices'];
 
+  // Grouped permissions for better mobile view
+  permissionGroups = {
+    crud: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
+    advanced: ['CREATE', 'DROP', 'ALTER', 'GRANT'],
+    special: ['EXECUTE', 'INDEX']
+  };
+
   ngOnInit(): void {
-    // Store original permissions for change tracking
     this.users.forEach(user => {
       user.originalPermissions = { ...user.permissions };
       user.modified = false;
     });
     this.filteredUsers = [...this.users];
+    this.checkScreenSize();
+    window.addEventListener('resize', () => this.checkScreenSize());
   }
 
-  /**
-   * Filter users based on search term
-   */
+  checkScreenSize(): void {
+    const width = window.innerWidth;
+    this.isMobile = width < 768;
+    this.isTablet = width >= 768 && width < 1024;
+    
+    // Always show full table columns on desktop/tablet
+    if (!this.isMobile) {
+      this.displayedColumns = ['user', 'crud', 'advanced', 'special', 'count', 'actions'];
+    }
+  }
+
   filterUsers(): void {
     if (!this.searchTerm.trim()) {
       this.filteredUsers = [...this.users];
@@ -146,38 +166,23 @@ export class PermissionsPageComponent implements OnInit {
     }
   }
 
-  /**
-   * Get count of active permissions for a user
-   */
   getPermissionCount(user: UserPerm): number {
     return Object.values(user.permissions).filter(p => p === true).length;
   }
 
-  /**
-   * Get total active permissions across all users
-   */
   getActivePermissionsCount(): number {
     return this.users.reduce((total, user) => {
       return total + this.getPermissionCount(user);
     }, 0);
   }
 
-  /**
-   * Track permission changes
-   */
   onPermissionChange(user: UserPerm): void {
-    // Check if current permissions differ from original
     const hasChanges = JSON.stringify(user.permissions) !== 
                        JSON.stringify(user.originalPermissions);
     user.modified = hasChanges;
-    
-    // Update modified count
     this.modifiedCount = this.users.filter(u => u.modified).length;
   }
 
-  /**
-   * Toggle all CRUD permissions for a user
-   */
   toggleAllCRUD(user: UserPerm): void {
     const allEnabled = user.permissions.SELECT && 
                        user.permissions.INSERT && 
@@ -192,26 +197,6 @@ export class PermissionsPageComponent implements OnInit {
     this.onPermissionChange(user);
   }
 
-  /**
-   * Toggle all advanced permissions for a user
-   */
-  toggleAllAdvanced(user: UserPerm): void {
-    const allEnabled = user.permissions.CREATE && 
-                       user.permissions.DROP && 
-                       user.permissions.ALTER && 
-                       user.permissions.GRANT;
-    
-    user.permissions.CREATE = !allEnabled;
-    user.permissions.DROP = !allEnabled;
-    user.permissions.ALTER = !allEnabled;
-    user.permissions.GRANT = !allEnabled;
-    
-    this.onPermissionChange(user);
-  }
-
-  /**
-   * Grant all permissions to all users
-   */
   selectAllPermissions(): void {
     this.filteredUsers.forEach(user => {
       Object.keys(user.permissions).forEach(key => {
@@ -221,9 +206,6 @@ export class PermissionsPageComponent implements OnInit {
     });
   }
 
-  /**
-   * Revoke all permissions from all users
-   */
   clearAllPermissions(): void {
     this.filteredUsers.forEach(user => {
       Object.keys(user.permissions).forEach(key => {
@@ -233,9 +215,6 @@ export class PermissionsPageComponent implements OnInit {
     });
   }
 
-  /**
-   * Reset a single user's permissions
-   */
   resetUser(user: UserPerm): void {
     if (user.originalPermissions) {
       user.permissions = { ...user.originalPermissions };
@@ -244,18 +223,10 @@ export class PermissionsPageComponent implements OnInit {
     }
   }
 
-  /**
-   * View permission history for a user
-   */
   viewHistory(user: UserPerm): void {
-    console.log('Viewing history for user:', user.username);
-    // Implement history modal or navigation here
     alert(`Permission history for ${user.username}\n\nThis feature would show:\n- Permission changes over time\n- Who made the changes\n- When changes were made`);
   }
 
-  /**
-   * Discard all changes
-   */
   discardChanges(): void {
     if (confirm('Are you sure you want to discard all changes?')) {
       this.users.forEach(user => {
@@ -268,9 +239,6 @@ export class PermissionsPageComponent implements OnInit {
     }
   }
 
-  /**
-   * Save all permission changes
-   */
   save(): void {
     const modifiedUsers = this.users
       .filter(u => u.modified)
@@ -282,11 +250,8 @@ export class PermissionsPageComponent implements OnInit {
       }));
 
     console.log('PERMISSIONS SAVE', modifiedUsers);
+    alert(`Saving permissions for ${modifiedUsers.length} users to database: ${this.selectedDatabase}`);
 
-    // Simulate API call
-    alert(`Saving permissions for ${modifiedUsers.length} users to database: ${this.selectedDatabase}\n\nCheck console for details.`);
-
-    // Update original permissions after save
     this.users.forEach(user => {
       if (user.modified) {
         user.originalPermissions = { ...user.permissions };
@@ -295,8 +260,28 @@ export class PermissionsPageComponent implements OnInit {
     });
     
     this.modifiedCount = 0;
+  }
 
-    // In real implementation, you would call your API here:
-    // this.permissionsService.savePermissions(modifiedUsers).subscribe(...)
+  // Helper methods for template
+  getActivePermissions(user: UserPerm): string[] {
+    return Object.entries(user.permissions)
+      .filter(([_, value]) => value)
+      .map(([key, _]) => key);
+  }
+
+  getPermissionIcon(perm: string): string {
+    const icons: { [key: string]: string } = {
+      SELECT: 'visibility',
+      INSERT: 'add_circle',
+      UPDATE: 'edit',
+      DELETE: 'delete',
+      CREATE: 'add_box',
+      DROP: 'delete_forever',
+      ALTER: 'build',
+      GRANT: 'vpn_key',
+      EXECUTE: 'play_arrow',
+      INDEX: 'list'
+    };
+    return icons[perm] || 'check';
   }
 }
